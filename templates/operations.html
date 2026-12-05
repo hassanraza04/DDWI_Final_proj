@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Operations{% endblock %}
+{% block content %}
+<header class="page-heading split">
+  <div><h1>Capacity and reliability</h1><p>Compare data centers, booking activity, and failover recovery.</p></div>
+  <form action="{{ url_for('operations') }}" method="get" class="filter">
+    <label for="region">Region</label>
+    <select id="region" name="region">
+      <option value="">All regions</option>
+      {% for row in regions %}<option value="{{ row.region_id }}"{% if selected_region == row.region_id %} selected{% endif %}>{{ row.region_name }}</option>{% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+  </form>
+</header>
+<section class="card">
+  <h2>Data centers</h2>
+  <p>Reserved capacity measures Q2 hours assigned directly to resources. Outage counts cover January to June.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Data center</th><th scope="col">City</th><th scope="col">Region</th><th scope="col">Resources</th><th scope="col">Q2 reserved</th><th scope="col">Outages</th><th scope="col">Avg. repair</th></tr></thead>
+    <tbody>{% for row in centers %}<tr>
+      <th scope="row">{{ row.dc_name }}</th><td>{{ row.city }}</td><td>{{ row.region_name }}</td><td>{{ row.resources }}</td>
+      <td>{% if row.reserved_pct is not none %}{{ row.reserved_pct }}%{% else %}N/A{% endif %}</td>
+      <td>{{ row.outages }}</td><td>{% if row.repair_minutes is not none %}{{ row.repair_minutes | int }} min{% else %}N/A{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="7">No data centers in this region.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<div class="two-columns">
+  <section class="card">
+    <h2>Reservation outcomes</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Client type</th><th scope="col">Reservations</th><th scope="col">Cancelled</th><th scope="col">No capacity</th></tr></thead>
+      <tbody>{% for row in reservations %}<tr>
+        <th scope="row">{{ row.client_type | replace('_', ' ') | title }}</th><td>{{ row.reservations }}</td><td>{{ row.cancelled }}</td><td>{{ row.capacity_cancellations }}</td>
+      </tr>{% else %}<tr><td colspan="4">No reservations in this region.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>Failover recovery</h2>
+    <p>Time from a failover assignment to its replacement resource joining the deployment.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Resource type</th><th scope="col">Matched replacements</th><th scope="col">Avg. recovery</th></tr></thead>
+      <tbody>{% for row in failovers %}<tr>
+        <th scope="row">{{ row.category | replace('_', ' ') | title }}</th><td>{{ row.failovers }}</td><td>{{ row.recovery_minutes | int }} min</td>
+      </tr>{% else %}<tr><td colspan="3">No matching failover replacements in this region.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

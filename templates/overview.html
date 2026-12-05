@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <h1>Usage and billing</h1>
+  <p>Review first-half usage charges, invoice payments, and overdue balances.</p>
+</header>
+<div class="metrics">
+  <div class="metric"><span>Billed usage</span><strong>{{ billed | dollars }}</strong></div>
+  <div class="metric"><span>Pending estimates</span><strong>{{ estimated | dollars }}</strong></div>
+  <div class="metric"><span>Past due on July 15</span><strong>{{ past_due | dollars }}</strong></div>
+</div>
+<section class="card">
+  <h2>Monthly usage charges</h2>
+  <p class="legend"><span><i class="billed"></i> Billed</span><span><i class="estimate"></i> Pending estimate</span></p>
+  <div class="chart">
+    {% for row in monthly %}
+      <div class="chart-row">
+        <span>{{ row.month }}</span>
+        <div class="track" aria-hidden="true">
+          <span class="billed" style="width: {{ row.billed * 100 / chart_max }}%"></span>
+          <span class="estimate" style="width: {{ row.estimated * 100 / chart_max }}%"></span>
+        </div>
+        <span class="number">{{ row.billed | dollars }}{% if row.estimated %}<small>+ {{ row.estimated | dollars }} estimated</small>{% endif %}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+<div class="two-columns">
+  <section class="card">
+    <h2>Usage by region</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Region</th><th scope="col">Q1 billed</th><th scope="col">Q2 billed</th><th scope="col">Q2 estimated</th></tr></thead>
+      <tbody>{% for row in regions %}<tr>
+        <th scope="row">{{ row.region_name }}</th><td>{{ row.q1_billed | dollars }}</td><td>{{ row.q2_billed | dollars }}</td><td>{{ row.q2_estimated | dollars }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>Top clients by billed usage</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Client</th><th scope="col">Discount</th><th scope="col">After discount</th></tr></thead>
+      <tbody>{% for row in clients %}<tr>
+        <th scope="row">{{ row.client_name }}</th><td>{{ '%g' | format(row.discount_pct) }}%</td><td>{{ row.net_billed | dollars }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+<div class="two-columns">
+  <section class="card">
+    <h2>Invoice collections</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Month</th><th scope="col">Invoices</th><th scope="col">Invoiced</th><th scope="col">Collected</th></tr></thead>
+      <tbody>{% for row in collections %}<tr>
+        <th scope="row">{{ row.month }}</th><td>{{ row.invoices }}</td><td>{{ row.invoiced | dollars }}</td><td>{{ row.collected | dollars }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>Client balances</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Client</th><th scope="col">Open invoices</th><th scope="col">Outstanding</th><th scope="col">Past due</th></tr></thead>
+      <tbody>{% for row in balances %}<tr>
+        <th scope="row">{{ row.client_name }}</th><td>{{ row.invoices }}</td><td>{{ row.outstanding | dollars }}</td><td>{{ row.past_due | dollars }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

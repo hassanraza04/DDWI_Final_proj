@@ -1,1 +1,22 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | CloudNine Systems</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="{{ url_for('overview') }}"><span class="brand-icon" aria-hidden="true">C9</span>CloudNine Systems</a>
+      <nav aria-label="Reports">
+        <a href="{{ url_for('overview') }}"{% if request.endpoint == 'overview' %} aria-current="page"{% endif %}>Overview</a>
+        <a href="{{ url_for('operations') }}"{% if request.endpoint == 'operations' %} aria-current="page"{% endif %}>Operations</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">{% block content %}{% endblock %}</main>
+  <footer class="shell footer">CloudNine Systems · Sample data, January to June 2026</footer>
+</body>
+</html>
