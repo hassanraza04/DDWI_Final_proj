@@ -38,7 +38,7 @@ ORDER BY net_revenue DESC;
 SELECT dc.dc_name,
        COUNT(DISTINCT s.resource_id) AS resources,
        ROUND(100.0 * COALESCE(SUM((strftime('%s', min(ra.assigned_to,   '2026-07-01 00:00:00'))
-                                 - strftime('%s', max(ra.assigned_from, '2026-04-01 00:00:00'))) / 3600), 0)
+                                 - strftime('%s', max(ra.assigned_from, '2026-04-01 00:00:00'))) / 3600.0), 0)
              / NULLIF(COUNT(DISTINCT s.resource_id) * 2184, 0), 1) AS reserved_pct
 FROM data_center dc
 LEFT JOIN resource s ON s.dc_id = dc.dc_id
