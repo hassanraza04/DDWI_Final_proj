@@ -13,6 +13,8 @@ AS_OF = "2026-07-15"
 
 @app.template_filter()
 def dollars(value):
+    if value is None:
+        return "N/A"
     return f"${value:,.2f}"
 
 
@@ -119,7 +121,7 @@ def operations():
                 GROUP BY s.dc_id
             )
             SELECT dc.dc_name, dc.city, r.region_name, COALESCE(c.resources, 0) AS resources,
-                   ROUND(100.0 * c.hours / (c.resources * 2184), 1) AS reserved_pct,
+                   ROUND(100.0 * c.hours / NULLIF(c.resources * 2184, 0), 1) AS reserved_pct,
                    COALESCE(i.outages, 0) AS outages, ROUND(i.repair_minutes) AS repair_minutes
             FROM data_center dc
             JOIN availability_zone z ON z.zone_id = dc.zone_id
@@ -130,12 +132,13 @@ def operations():
             ORDER BY r.region_name, dc.dc_name
         """, (region_id, region_id)).fetchall()
         reservations = db.execute("""
-            SELECT c.client_type, COUNT(*) AS reservations,
+            SELECT c.client_type, COUNT(DISTINCT r.reservation_id) AS reservations,
                    SUM(r.status = 'cancelled') AS cancelled,
                    SUM(r.status = 'cancelled' AND EXISTS (
                        SELECT 1 FROM reservation_change rc
                        WHERE rc.reservation_id = r.reservation_id
-                         AND rc.new_value LIKE '%no capacity%'
+                         AND rc.change_type = 'cancel' AND rc.status = 'approved'
+                         AND LOWER(TRIM(rc.new_value)) = 'cancelled - no capacity'
                    )) AS capacity_cancellations
             FROM reservation r
             JOIN project p ON p.project_id = r.project_id
