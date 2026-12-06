@@ -217,6 +217,8 @@ _6 rows_
 
 **Interpretation:** 65 reservations were cancelled, including 41 marked **no capacity**. Enterprise clients accounted for 30 of those 41. Startup and nonprofit bookings recorded deposits. Government bookings had zero cancellations, and startups had the lowest cancellation rate among client types with cancellations. _Use:_ identify which client types are most affected by capacity shortages.
 
+Capacity cancellations use approved cancellation records with the note `cancelled - no capacity`, matched after trimming spaces and converting to lowercase.
+
 | client_type | reservations | cancelled | lost_to_capacity | avg_lead_days | deposits |
 | ----------- | ------------ | --------- | ---------------- | ------------- | -------- |
 | enterprise  | 246          | 51        | 30               | 20            | 0        |
