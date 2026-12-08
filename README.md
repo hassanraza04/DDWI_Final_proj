@@ -45,7 +45,7 @@ Some requirements are covered by how the existing tables are used, not by separa
 
 - **Grouped resources.** `resource_group` groups related resources into clusters, racks, pools, and failover pairs, and `resource_assignment` can assign a whole group to a reservation. A graphical viewer for these groups is out of scope, since the app only reads and reports on the data.
 - **Individual clients.** An individual is stored as a client with one team and one user, so `client_type` does not need its own value for them.
-- **Pause, resume, and migration.** Pausing and resuming a deployment are logged in `deployment_event` as `stop` and `restart` events. A migration shows up in `deployment_resource` as one resource removed (its `removed_at` is set) and another added with the reason `migration`.
+- **Pause, resume, and migration.** Pausing and resuming a deployment are logged in `deployment_event` as `stop` and `restart` events. A migration is recorded in `deployment_resource` as one row with `removed_at` set and a new row with the reason `replacement` for the resource that took over.
 - **Projected usage.** Future reservations (`pending` and `confirmed`), counted by resource type and region, are the projected demand. Comparing them with the resources available in each region shows capacity limits ahead of time.
 - **Allocation policies.** Which resources go to a reservation is decided by staff. The database records the result in `resource_assignment`, and `staff_id` shows who made the assignment.
 - **Emergency, expedited, and off-hours surcharges.** These are recorded in `adjustment` as `manual_charge` rows, and the `reason` says which kind of surcharge it is.
