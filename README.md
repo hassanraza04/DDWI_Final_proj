@@ -39,6 +39,31 @@ sqlite3 -header -column cloudnine-rebuilt.db < 03_queries.sql
 
 The final app reports billed usage, pending estimates, collections, and overdue balances separately. Its usage totals therefore follow the definitions on the page and can differ from the broader milestone query results.
 
+## Other requirements
+
+Some requirements are covered by how the existing tables are used, not by separate tables.
+
+- **Grouped resources.** `resource_group` groups related resources into clusters, racks, pools, and failover pairs, and `resource_assignment` can assign a whole group to a reservation. A graphical viewer for these groups is out of scope, since the app only reads and reports on the data.
+- **Individual clients.** An individual is stored as a client with one team and one user, so `client_type` does not need its own value for them.
+- **Pause, resume, and migration.** Pausing and resuming a deployment are logged in `deployment_event` as `stop` and `restart` events. A migration shows up in `deployment_resource` as one resource removed (its `removed_at` is set) and another added with the reason `migration`.
+- **Projected usage.** Future reservations (`pending` and `confirmed`), counted by resource type and region, are the projected demand. Comparing them with the resources available in each region shows capacity limits ahead of time.
+- **Allocation policies.** Which resources go to a reservation is decided by staff. The database records the result in `resource_assignment`, and `staff_id` shows who made the assignment.
+- **Emergency, expedited, and off-hours surcharges.** These are recorded in `adjustment` as `manual_charge` rows, and the `reason` says which kind of surcharge it is.
+- **Consolidated bills.** A consolidated bill is a client-level query that adds up invoices across all of the client's billing accounts:
+
+```sql
+SELECT c.client_name,
+       COUNT(DISTINCT b.billing_account_id) AS billing_accounts,
+       ROUND(SUM(i.total_amount), 2) AS total_billed,
+       ROUND(SUM(i.amount_paid), 2) AS total_paid,
+       ROUND(SUM(i.total_amount - i.amount_paid), 2) AS balance
+FROM client c
+JOIN billing_account b ON b.client_id = c.client_id
+JOIN invoice i ON i.billing_account_id = b.billing_account_id
+GROUP BY c.client_id, c.client_name
+ORDER BY balance DESC;
+```
+
 ## Final documents
 
 - [Group11_ERD.pdf](Group11_ERD.pdf)
