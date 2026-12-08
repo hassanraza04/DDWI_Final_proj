@@ -13,7 +13,7 @@ python3 -m pip install -r requirements.txt
 python3 app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The app uses the included `cloudnine.db` and needs no database server, account, or setup script.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The app uses the included `Group11_cloudnine.db` and needs no database server, account, or setup script.
 
 - **Overview** shows monthly charges, usage by region, top clients, invoice collections, and client balances. Pending estimates are shown separately from billed usage. Outstanding balances use July 15, 2026 as the reporting date.
 - **Operations** shows reserved capacity, outages, reservation outcomes, and failover recovery. Choose a region and select **Apply** to update the reports together.
@@ -22,9 +22,9 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The app uses the included `
 
 | File | Contents |
 | --- | --- |
-| `cloudnine.db` | Ready-to-run SQLite database, with 25 tables and 21,143 rows |
-| `01_schema.sql` and `02_data.sql` | SQL export to recreate the same database |
-| `03_queries.sql` and `04_query_results.md` | The 14 milestone queries and their documented results |
+| `Group11_cloudnine.db` | Ready-to-run SQLite database, with 25 tables and 21,143 rows |
+| `Group11_01_schema.sql` and `Group11_02_data.sql` | SQL export to recreate the same database |
+| `Group11_03_queries.sql` and `Group11_04_query_results.md` | The 14 milestone queries and their documented results |
 | `app.py` | The eight reports used in the final app, with reporting filters and labels |
 
 The ERD shows logical types. The SQLite schema uses `TEXT` for strings and timestamps, `REAL` for decimal values, and `INTEGER` with a `0` or `1` check for boolean flags. All primary keys are required.
@@ -32,9 +32,9 @@ The ERD shows logical types. The SQLite schema uses `TEXT` for strings and times
 To rebuild and run the milestone queries with the SQLite command-line tool, use a new filename:
 
 ```sh
-sqlite3 cloudnine-rebuilt.db < 01_schema.sql
-sqlite3 cloudnine-rebuilt.db < 02_data.sql
-sqlite3 -header -column cloudnine-rebuilt.db < 03_queries.sql
+sqlite3 cloudnine-rebuilt.db < Group11_01_schema.sql
+sqlite3 cloudnine-rebuilt.db < Group11_02_data.sql
+sqlite3 -header -column cloudnine-rebuilt.db < Group11_03_queries.sql
 ```
 
 The final app reports billed usage, pending estimates, collections, and overdue balances separately. Its usage totals therefore follow the definitions on the page and can differ from the broader milestone query results.

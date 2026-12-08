@@ -7,7 +7,7 @@ from pathlib import Path
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
-DATABASE = Path(__file__).with_name("cloudnine.db")
+DATABASE = Path(__file__).with_name("Group11_cloudnine.db")
 AS_OF = "2026-07-15"
 
 
